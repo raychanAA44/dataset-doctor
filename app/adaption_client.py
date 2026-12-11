@@ -23,11 +23,24 @@ def _client(api_key: str):
         from adaption import Adaption
     except ImportError as exc:  # pragma: no cover
         raise HealError("Adaption SDK is not installed on the server.") from exc
-    return Adaption(api_key=api_key)
+    try:
+        return Adaption(api_key=api_key)
+    except Exception as exc:
+        raise HealError(_sanitize(exc, api_key)) from exc
 
 
 def _sanitize(exc: Exception, api_key: str) -> str:
     msg = str(exc) or exc.__class__.__name__
+    if api_key:
+        msg = msg.replace(api_key, "[redacted]")
+    return msg[:300]
+
+
+def _error_message(status, api_key: str) -> str:
+    """Pull status.error_data.message (sanitized) for a failed run."""
+    err = getattr(status, "error_data", None)
+    msg = (getattr(err, "message", None) or "") if err else ""
+    msg = str(msg).strip()
     if api_key:
         msg = msg.replace(api_key, "[redacted]")
     return msg[:300]
@@ -72,8 +85,7 @@ def upload_and_estimate(
         while True:
             status = client.datasets.get_status(dataset_id)
             if status.status == "failed":
-                err = status.error_data
-                msg = (err and err.message) or "unknown error"
+                msg = _error_message(status, api_key) or "unknown error"
                 raise HealError(f"Ingestion failed: {msg}")
             if status.row_count is not None:
                 break
@@ -126,7 +138,9 @@ def run_and_download(
 
         status = client.datasets.wait_for_completion(dataset_id, timeout=3600)
         if status.status == "failed":
-            raise HealError("Adaptive Data run failed on Adaption's side.")
+            detail = _error_message(status, api_key)
+            suffix = f": {detail}" if detail else "."
+            raise HealError(f"Adaptive Data run failed on Adaption's side{suffix}")
 
         export = client.datasets.download(dataset_id, file_format="jsonl")
         return export.read()

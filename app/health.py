@@ -64,6 +64,27 @@ def _parse_csv(text: str) -> dict:
     return {"rows": rows, "bad_lines": bad, "columns": columns, "format": "csv"}
 
 
+def clean_for_upload(
+    raw: bytes, filename: str, completion_col: str | None
+) -> tuple[bytes, int, int]:
+    """Pre-clean before Adaption upload.
+
+    Drops unparseable lines and rows with an empty completion; every other
+    field is kept as-is. Duplicates stay (the deduplication recipe handles
+    them). Returns (jsonl_bytes, cleaned_rows, dropped_rows).
+    """
+    parsed = parse_dataset(raw, filename)
+    kept = [
+        r for r in parsed["rows"]
+        if not completion_col or r.get(completion_col, "").strip()
+    ]
+    dropped = parsed["bad_lines"] + (len(parsed["rows"]) - len(kept))
+    payload = "\n".join(json.dumps(r, ensure_ascii=False) for r in kept)
+    if payload:
+        payload += "\n"
+    return payload.encode("utf-8"), len(kept), dropped
+
+
 def _length_stats(values: list[int]) -> dict:
     if not values:
         return {"min": 0, "median": 0, "p95": 0, "max": 0}

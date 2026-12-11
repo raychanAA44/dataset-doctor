@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from . import adaption_client
-from .health import analyze, parse_dataset
+from .health import analyze, clean_for_upload, parse_dataset
 
 BASE = Path(__file__).resolve().parent.parent
 MAX_UPLOAD = 10 * 1024 * 1024  # 10 MB
@@ -115,10 +115,15 @@ def heal_estimate(req: HealRequest) -> dict:
         raise HTTPException(400, "Paste your Adaption API key first.")
     sess = _get_session(req.session_id)
     prompt_col, completion_col, columns = _require_columns(sess)
+    cleaned_raw, cleaned_rows, dropped_rows = clean_for_upload(
+        sess["raw"], sess["filename"], completion_col
+    )
+    if not cleaned_rows:
+        raise HTTPException(400, "Nothing left to heal after dropping bad/empty rows.")
     sess["heal_status"] = "estimating"
     try:
         result = adaption_client.upload_and_estimate(
-            req.api_key.strip(), sess["raw"], sess["filename"],
+            req.api_key.strip(), cleaned_raw, "cleaned_dataset.jsonl",
             prompt_col, completion_col, columns, req.max_rows,
         )
     except adaption_client.HealError as exc:
@@ -127,10 +132,14 @@ def heal_estimate(req: HealRequest) -> dict:
         raise HTTPException(502, str(exc)) from exc
     sess["dataset_id"] = result["dataset_id"]
     sess["estimated_credits"] = result["estimated_credits"]
+    sess["cleaned_rows"] = cleaned_rows
+    sess["dropped_rows"] = dropped_rows
     sess["heal_status"] = "estimated"
     return {
         "estimated_credits": result["estimated_credits"],
         "row_count": result["row_count"],
+        "cleaned_rows": cleaned_rows,
+        "dropped_rows": dropped_rows,
     }
 
 
