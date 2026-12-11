@@ -1,0 +1,60 @@
+{"instruction": "Explain photosynthesis in two sentences.", "output": "Photosynthesis is how plants convert sunlight, water, and carbon dioxide into glucose and oxygen. It stores light energy as chemical energy that the plant later uses to grow.", "label": "science"}
+{"instruction": "Write a haiku about autumn leaves.", "output": "Crimson leaves drift down, / whispering through the cooling air — / earth prepares to sleep.", "label": "creative"}
+{"instruction": "What is the capital of Australia?", "output": "The capital of Australia is Canberra, chosen as a compromise between Sydney and Melbourne.", "label": "qa"}
+{"instruction": "Summarize why the sky is blue.", "output": "Sunlight scatters off air molecules, and blue light scatters far more than other colors, so the sky appears blue to our eyes.", "label": "science"}
+{"instruction": "Give a tip for better sleep.", "output": "Keep a consistent wake time every day, including weekends; a stable rhythm anchors your body clock better than any supplement.", "label": "advice"}
+{"instruction": "Translate 'good morning' to French.", "output": "'Good morning' in French is 'bonjour', used from morning until early evening.", "label": "language"}
+{"instruction": "What does HTTP stand for?", "output": "HTTP stands for HyperText Transfer Protocol, the foundation of data exchange on the web.", "label": "qa"}
+{"instruction": "Write a product tagline for a water bottle.", "output": "Hydration that keeps up with you — cold for 24 hours, wherever the day goes.", "label": "creative"}
+{"instruction": "Explain compound interest simply.", "output": "Compound interest means you earn interest on your interest, so savings grow faster over time the longer they stay invested.", "label": "finance"}
+{"instruction": "How do I boil an egg perfectly?", "output": "Place eggs in cold water, bring to a boil, remove from heat, cover for 10 minutes, then cool in ice water for easy peeling.", "label": "advice"}
+{"instruction": "What is gravity?", "output": "Gravity is the attraction between masses; on Earth it pulls objects toward the planet's center at about 9.8 meters per second squared.", "label": "science"}
+{"instruction": "Name three primary colors.", "output": "The three primary colors in pigment mixing are red, blue, and yellow.", "label": "qa"}
+{"instruction": "Write a one-line joke about programmers.", "output": "There are only 10 types of people: those who understand binary and those who don't.", "label": "creative"}
+{"instruction": "What is a budget?", "output": "A budget is a plan that assigns your income to spending, saving, and debt payments before the month begins.", "label": "finance"}
+{"instruction": "Translate 'thank you' to Japanese.", "output": "'Thank you' in Japanese is 'arigatou gozaimasu' in polite form.", "label": "language"}
+{"instruction": "How does a vaccine work?", "output": "A vaccine trains the immune system with a harmless preview of a pathogen, so it can respond quickly if the real one arrives.", "label": "science"}
+{"instruction": "Give a tip for public speaking.", "output": "Slow down and pause between points; silence feels longer to you than to the audience and makes you sound confident.", "label": "advice"}
+{"instruction": "Broken row missing the rest"
+{"instruction": "What year did humans land on the Moon?", "output": "Humans first landed on the Moon in 1969, during NASA's Apollo 11 mission.", "label": "qa"}
+{"instruction": "Write a slogan for a bakery.", "output": "Baked at dawn, gone by noon — taste the morning.", "label": "creative"}
+{"instruction": "Explain inflation in one sentence.", "output": "Inflation is the gradual rise in prices that reduces how much each unit of currency can buy.", "label": "finance"}
+{"instruction": "What is DNA?", "output": "DNA is the molecule that stores genetic instructions for building and running a living organism.", "label": "science"}
+{"instruction": "Translate 'where is the station' to Spanish.", "output": "'Where is the station?' in Spanish is '¿Dónde está la estación?'", "label": "language"}
+{"instruction": "How do I improve my focus?", "output": "Work in 25-minute blocks with your phone in another room; removing the cue beats relying on willpower.", "label": "advice"}
+{"instruction": "What is the largest ocean?", "output": "The Pacific Ocean is the largest, covering more area than all land on Earth combined.", "label": "qa"}
+{"instruction": "Write a four-word story.", "output": "For sale: baby shoes, never worn — is six words, so: 'She left. Door stayed open.'", "label": "creative"}
+{"instruction": "What is an index fund?", "output": "An index fund holds a broad basket of stocks that mirrors a market index, keeping fees low and diversification high.", "label": "finance"}
+{"instruction": "Why do we see lightning before thunder?", "output": "Light travels far faster than sound, so the flash reaches your eyes almost instantly while thunder lags behind.", "label": "science"}
+{"instruction": "Translate 'I love you' to Italian.", "output": "'I love you' in Italian is 'ti amo'.", "label": "language"}
+{"instruction": "Give a tip for learning a language.", "output": "Speak from day one, even badly; conversation exposes gaps that flashcards never will.", "label": "advice"}
+{"instruction": "Who painted the Mona Lisa?", "output": "Leonardo da Vinci painted the Mona Lisa in the early 16th century.", "label": "qa"}
+{"instruction": "Write a tagline for a coffee shop.", "output": "Small cups, big mornings.", "label": "creative"}
+{"instruction": "What is diversification?", "output": "Diversification spreads investments across assets so one bad performer cannot sink the whole portfolio.", "label": "finance"}
+{"instruction": "How do antibiotics work?", "output": "Antibiotics kill bacteria or stop them multiplying, which is why they do nothing against viral infections like the common cold.", "label": "science"}
+{"instruction": "Translate 'good night' to German.", "output": "'Good night' in German is 'gute Nacht'.", "label": "language"}
+{"instruction": "How do I start running?", "output": "Alternate one minute of running with two minutes of walking for 20 minutes, three times a week, and build slowly.", "label": "advice"}
+{"instruction": "What is the boiling point of water at sea level?", "output": "Water boils at 100 degrees Celsius (212 degrees Fahrenheit) at sea level.", "label": "qa"}
+{"instruction": "Write a poem opening about the sea.", "output": "The sea keeps every secret it is told, / and returns them only as salt.", "label": "creative"}
+{"instruction": "What is a mortgage?", "output": "A mortgage is a loan secured by property, repaid in monthly installments over a set term, often 15 or 30 years.", "label": "finance"}
+{"instruction": "Explain photosynthesis in two sentences.", "output": "Photosynthesis is how plants convert sunlight, water, and carbon dioxide into glucose and oxygen. It stores light energy as chemical energy that the plant later uses to grow.", "label": "science"}
+{"instruction": "What is the capital of Australia?", "output": "The capital of Australia is Canberra, chosen as a compromise between Sydney and Melbourne.", "label": "qa"}
+{"instruction": "Translate 'good morning' to French.", "output": "'Good morning' in French is 'bonjour', used from morning until early evening.", "label": "language"}
+{"instruction": "How do I boil an egg perfectly?", "output": "Place eggs in cold water, bring to a boil, remove from heat, cover for 10 minutes, then cool in ice water for easy peeling.", "label": "advice"}
+instruction,output,this is not json at all
+{"instruction": "What is a budget?", "output": "A budget is a plan that assigns your income to spending, saving, and debt payments before the month begins.", "label": "finance"}
+{"instruction": "What year did humans land on the Moon?", "output": "Humans first landed on the Moon in 1969, during NASA's Apollo 11 mission.", "label": "qa"}
+{"instruction": "Translate 'where is the station' to Spanish.", "output": "'Where is the station?' in Spanish is '¿Dónde está la estación?'", "label": "language"}
+{"instruction": "Write a tagline for a coffee shop.", "output": "Small cups, big mornings.", "label": "creative"}
+{"instruction": "Explain the water cycle in detail.", "output": "The water cycle begins when the sun heats oceans, lakes, and rivers, causing water to evaporate into the atmosphere where it cools and condenses into clouds, and then eventually falls back to Earth as precipitation, after which it collects in bodies of water and the process starts all over again, but there is also a lesser-known stage called", "label": "science"}
+{"instruction": "Describe how airplanes fly.", "output": "An airplane wing is shaped so that air moves faster over the top surface than underneath, creating a pressure difference that generates lift, while the engines provide thrust to overcome drag, and the tail surfaces keep the aircraft stable, which together allow something far heavier than air to remain airborne for hours at a time, although the full explanation also involves", "label": "science"}
+{"instruction": "Write a short story about a lighthouse keeper.", "output": "Old Tomas had kept the lighthouse for forty years, climbing the ninety-seven steps every evening to light the lamp, and on the night the storm took the fishing fleet he stayed at his post until dawn, watching each boat find its way home through the rain, and when the last one passed the rocks he finally allowed himself to", "label": "creative"}
+{"instruction": "Explain how the internet routes packets.", "output": "When you send data across the internet it is broken into small packets, each carrying a destination address, and routers along the way read that address and forward the packet toward its target using routing tables that are constantly updated, so packets from a single message may travel entirely different paths and be reassembled at the destination, which is why the network keeps working even when", "label": "qa"}
+{"instruction": "Is the Earth flat?", "output": "No.", "label": "qa"}
+{"instruction": "Name a color.", "output": "Blue", "label": "qa"}
+{"instruction": "Say hello.", "output": "Hi", "label": "language"}
+{"instruction": "Explain quantum entanglement.", "output": "", "label": "science"}
+{"instruction": "Write a resume summary for a chef.", "output": "", "label": "creative"}
+{"instruction": "What is the speed of light?", "output": "   ", "label": "qa"}
+{"instruction": "Give budgeting advice for students.", "output": "", "label": "finance"}
+{"instruction": "Translate 'see you later' to Korean.", "output": "", "label": "language"}
