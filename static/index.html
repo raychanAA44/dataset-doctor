@@ -185,6 +185,7 @@ $('estimateBtn').onclick = async () => {
   $('estimateBtn').disabled = false;
   if(!res.ok){ $('healStatus').innerHTML = `<span class="bad">${esc(data.detail || 'Estimate failed.')}</span>`; return; }
   $('healStatus').textContent =
+    `Pre-cleaned: ${data.cleaned_rows} rows kept, ${data.dropped_rows} dropped (bad/empty). ` +
     `Adaption ingested ${data.row_count} rows. Estimated cost: ${data.estimated_credits} credits.`;
   $('runBtn').classList.remove('hidden');
 };
