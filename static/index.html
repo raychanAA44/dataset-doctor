@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset Doctor</title>
+<style>
+  :root{
+    --bg:#101214; --surface:#171a1d; --surface2:#1e2226; --border:#2a2f35;
+    --text:#e8eaed; --muted:#9aa3ad; --accent:#7fb4c7; --accent-text:#0c1417;
+    --bad:#d98a8a; --warn:#d9c08a; --good:#8ac79a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+  header h1{font-size:22px;margin:0 0 4px;font-weight:650}
+  header p{margin:0;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:18px;margin-top:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin:0 0 12px;font-weight:600}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:var(--surface2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=file]{color:var(--muted)}
+  input[type=password],input[type=number]{background:var(--surface2);color:var(--text);
+    border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px}
+  input[type=password]{flex:1;min-width:240px}
+  .score{display:flex;align-items:baseline;gap:12px}
+  .score .num{font-size:44px;font-weight:700;line-height:1}
+  .score .of{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  .stat .k{color:var(--muted);font-size:12px}
+  .stat .v{font-size:18px;font-weight:650}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);font-size:13px}
+  th{color:var(--muted);font-weight:600}
+  .muted{color:var(--muted)} .bad{color:var(--bad)} .warn{color:var(--warn)} .good{color:var(--good)}
+  .hidden{display:none}
+  pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+    padding:10px;overflow:auto;font-size:12px;max-height:220px}
+  a.dl{color:var(--accent);font-weight:600}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Dataset Doctor</h1>
+    <p>Health check for SFT datasets. Find the flaws, then heal them with Adaption.</p>
+  </header>
+
+  <section class="card">
+    <h2>1 · Dataset</h2>
+    <div class="row">
+      <input type="file" id="file" accept=".jsonl,.csv,.json">
+      <button class="primary" id="analyzeBtn">Run health check</button>
+      <button id="demoBtn">Try demo dataset</button>
+    </div>
+    <p class="note">JSONL or CSV with instruction/output or prompt/completion columns. Max 10 MB.
+      Analysis runs locally on this server; nothing is stored after your session expires.</p>
+    <p id="uploadError" class="bad hidden"></p>
+  </section>
+
+  <section class="card hidden" id="reportCard">
+    <h2>2 · Health report</h2>
+    <div class="score"><span class="num" id="scoreNum">–</span><span class="of">/ 100 health score</span></div>
+    <div class="grid" id="stats"></div>
+    <h2 style="margin-top:18px">Issues</h2>
+    <table><thead><tr><th>Issue</th><th>Count</th><th>Detail</th></tr></thead>
+    <tbody id="issues"></tbody></table>
+    <div id="labelsBlock">
+      <h2 style="margin-top:18px">Label distribution</h2>
+      <table><tbody id="labels"></tbody></table>
+    </div>
+  </section>
+
+  <section class="card hidden" id="healCard">
+    <h2>3 · Heal with Adaption</h2>
+    <div class="row">
+      <input type="password" id="apiKey" placeholder="Adaption API key (bring your own)" autocomplete="off">
+      <button id="estimateBtn">Estimate credits</button>
+      <button class="primary hidden" id="runBtn">Heal dataset</button>
+    </div>
+    <p class="note">Your key is sent only to Adaption for this run, held in memory, never stored or logged.
+      Healing deduplicates and rephrases prompts via Adaptive Data, then regenerates completions.</p>
+    <p id="healStatus" class="muted"></p>
+    <div id="comparison" class="hidden">
+      <table>
+        <thead><tr><th></th><th>Before</th><th>After</th></tr></thead>
+        <tbody>
+          <tr><td>Rows</td><td id="cmpRowsBefore"></td><td id="cmpRowsAfter"></td></tr>
+          <tr><td>Health score</td><td id="cmpScoreBefore"></td><td id="cmpScoreAfter"></td></tr>
+        </tbody>
+      </table>
+      <h2 style="margin-top:16px">Sample healed rows</h2>
+      <pre id="afterSamples"></pre>
+      <p><a class="dl" id="downloadLink" href="#">Download healed dataset (JSONL)</a></p>
+    </div>
+  </section>
+</div>
+
+<script>
+let sessionId = null;
+const $ = id => document.getElementById(id);
+
+function stat(k, v){ return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+
+function renderReport(r){
+  $('reportCard').classList.remove('hidden');
+  $('healCard').classList.remove('hidden');
+  const num = $('scoreNum');
+  num.textContent = r.health_score;
+  num.className = 'num ' + (r.health_score >= 80 ? 'good' : r.health_score >= 55 ? 'warn' : 'bad');
+  $('stats').innerHTML = [
+    stat('Rows', r.total_rows),
+    stat('Bad lines', r.bad_lines),
+    stat('Duplicates', r.duplicate_rows),
+    stat('Empty completions', r.empty_completion),
+    stat('Truncated (suspected)', r.suspected_truncation),
+    stat('Completion length p95', r.completion_length.p95 + ' chars'),
+    stat('Prompt column', esc(r.prompt_column || '—')),
+    stat('Completion column', esc(r.completion_column || '—')),
+  ].join('');
+  $('issues').innerHTML = r.issues.length
+    ? r.issues.map(i => `<tr><td>${esc(i.kind)}</td><td>${i.count}</td><td class="muted">${esc(i.detail)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="good">No issues found.</td></tr>';
+  const labels = Object.entries(r.labels || {});
+  $('labelsBlock').classList.toggle('hidden', !labels.length);
+  $('labels').innerHTML = labels.map(([k,v]) =>
+    `<tr><td>${esc(k)}</td><td>${v}</td><td class="muted">${(100*v/r.total_rows).toFixed(0)}%</td></tr>`).join('');
+}
+
+async function analyze(formData, url){
+  $('uploadError').classList.add('hidden');
+  const res = await fetch(url, {method:'POST', body: formData});
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){
+    const e = $('uploadError');
+    e.textContent = data.detail || 'Analysis failed.';
+    e.classList.remove('hidden');
+    return;
+  }
+  sessionId = data.session_id;
+  renderReport(data.report);
+  $('healStatus').textContent = '';
+  $('comparison').classList.add('hidden');
+  $('runBtn').classList.add('hidden');
+}
+
+$('analyzeBtn').onclick = () => {
+  const f = $('file').files[0];
+  if(!f){ $('uploadError').textContent = 'Choose a file first, or try the demo dataset.';
+          $('uploadError').classList.remove('hidden'); return; }
+  const fd = new FormData(); fd.append('file', f);
+  analyze(fd, '/api/analyze');
+};
+$('demoBtn').onclick = () => analyze(null, '/api/analyze/demo');
+
+function healBody(){
+  return JSON.stringify({session_id: sessionId, api_key: $('apiKey').value});
+}
+function requireKey(){
+  if(!$('apiKey').value.trim()){
+    $('healStatus').innerHTML = '<span class="warn">Paste your Adaption API key first. ' +
+      'Create one under Settings → API keys at adaptionlabs.ai.</span>';
+    return false;
+  }
+  return true;
+}
+
+$('estimateBtn').onclick = async () => {
+  if(!requireKey()) return;
+  $('healStatus').textContent = 'Uploading to Adaption and requesting estimate…';
+  $('estimateBtn').disabled = true;
+  const res = await fetch('/api/heal/estimate', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body: healBody()});
+  const data = await res.json().catch(() => ({}));
+  $('estimateBtn').disabled = false;
+  if(!res.ok){ $('healStatus').innerHTML = `<span class="bad">${esc(data.detail || 'Estimate failed.')}</span>`; return; }
+  $('healStatus').textContent =
+    `Adaption ingested ${data.row_count} rows. Estimated cost: ${data.estimated_credits} credits.`;
+  $('runBtn').classList.remove('hidden');
+};
+
+$('runBtn').onclick = async () => {
+  if(!requireKey()) return;
+  $('runBtn').disabled = true;
+  const res = await fetch('/api/heal/run', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body: healBody()});
+  if(!res.ok){
+    const data = await res.json().catch(() => ({}));
+    $('healStatus').innerHTML = `<span class="bad">${esc(data.detail || 'Run failed to start.')}</span>`;
+    $('runBtn').disabled = false;
+    return;
+  }
+  $('healStatus').textContent = 'Healing in progress on Adaption. This can take a few minutes…';
+  poll();
+};
+
+async function poll(){
+  const res = await fetch('/api/heal/status/' + sessionId);
+  const data = await res.json().catch(() => ({}));
+  if(data.status === 'done'){
+    const c = data.comparison;
+    $('healStatus').innerHTML = '<span class="good">Healing complete.</span>';
+    $('cmpRowsBefore').textContent = c.before.rows;
+    $('cmpRowsAfter').textContent = c.after.rows;
+    $('cmpScoreBefore').textContent = c.before.health_score;
+    $('cmpScoreAfter').textContent = c.after.health_score;
+    $('afterSamples').textContent =
+      c.after_sample_rows.map(r => JSON.stringify(r)).join('\n');
+    $('downloadLink').href = '/api/heal/download/' + sessionId;
+    $('comparison').classList.remove('hidden');
+    $('runBtn').disabled = false;
+  } else if(data.status === 'failed'){
+    $('healStatus').innerHTML = `<span class="bad">Healing failed: ${esc(data.error || 'unknown error')}</span>`;
+    $('runBtn').disabled = false;
+  } else {
+    setTimeout(poll, 5000);
+  }
+}
+</script>
+</body>
+</html>
